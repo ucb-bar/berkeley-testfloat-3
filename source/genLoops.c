@@ -111,7 +111,7 @@ static bool writeGenOutputs_bool( bool z, uint_fast8_t flags )
 
 }
 
-#ifdef FLOAT16
+#if defined FLOAT16 || defined BFLOAT16
 
 static bool writeGenOutputs_ui16( uint_fast16_t z, uint_fast8_t flags )
 {
@@ -1387,6 +1387,153 @@ void gen_ab_f16_z_bool( bool trueFunction( float16_t, float16_t ) )
 #endif
 
 #ifdef BFLOAT16
+
+void gen_a_bf16( void )
+{
+    union ui16_bf16 uA;
+
+    genCases_bf16_a_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_bf16_a_next();
+        uA.f = genCases_bf16_a;
+        writeHex_ui16( uA.ui, '\n' );
+        if ( genLoops_givenCount ) {
+            --genLoops_count;
+            if ( ! genLoops_count ) break;
+        }
+    }
+
+}
+
+void gen_ab_bf16( void )
+{
+    union ui16_bf16 u;
+
+    genCases_bf16_ab_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_bf16_ab_next();
+        u.f = genCases_bf16_a;
+        writeHex_ui16( u.ui, ' ' );
+        u.f = genCases_bf16_b;
+        writeHex_ui16( u.ui, '\n' );
+        if ( genLoops_givenCount ) {
+            --genLoops_count;
+            if ( ! genLoops_count ) break;
+        }
+    }
+
+}
+
+void gen_abc_bf16( void )
+{
+    union ui16_bf16 u;
+
+    genCases_bf16_abc_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_bf16_abc_next();
+        u.f = genCases_bf16_a;
+        writeHex_ui16( u.ui, ' ' );
+        u.f = genCases_bf16_b;
+        writeHex_ui16( u.ui, ' ' );
+        u.f = genCases_bf16_c;
+        writeHex_ui16( u.ui, '\n' );
+        if ( genLoops_givenCount ) {
+            --genLoops_count;
+            if ( ! genLoops_count ) break;
+        }
+    }
+
+}
+
+void gen_a_ui32_z_bf16( bfloat16_t trueFunction( uint32_t ) )
+{
+    union ui16_bf16 uTrueZ;
+    uint_fast8_t trueFlags;
+
+    genCases_ui32_a_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_ui32_a_next();
+        writeHex_ui32( genCases_ui32_a, ' ' );
+        *genLoops_trueFlagsPtr = 0;
+        uTrueZ.f = trueFunction( genCases_ui32_a );
+        trueFlags = *genLoops_trueFlagsPtr;
+        if ( writeGenOutputs_ui16( uTrueZ.ui, trueFlags ) ) break;
+    }
+
+}
+
+void gen_a_i32_z_bf16( bfloat16_t trueFunction( int32_t ) )
+{
+    union ui16_bf16 uTrueZ;
+    uint_fast8_t trueFlags;
+
+    genCases_i32_a_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_i32_a_next();
+        writeHex_ui32( genCases_i32_a, ' ' );
+        *genLoops_trueFlagsPtr = 0;
+        uTrueZ.f = trueFunction( genCases_i32_a );
+        trueFlags = *genLoops_trueFlagsPtr;
+        if ( writeGenOutputs_ui16( uTrueZ.ui, trueFlags ) ) break;
+    }
+
+}
+
+void
+ gen_a_bf16_z_ui32_rx(
+     uint_fast32_t trueFunction( bfloat16_t, uint_fast8_t, bool ),
+     uint_fast8_t roundingMode,
+     bool exact
+ )
+{
+    union ui16_bf16 uA;
+    uint_fast32_t trueZ;
+    uint_fast8_t trueFlags;
+
+    genCases_bf16_a_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_bf16_a_next();
+        uA.f = genCases_bf16_a;
+        writeHex_ui16( uA.ui, ' ' );
+        *genLoops_trueFlagsPtr = 0;
+        trueZ = trueFunction( genCases_bf16_a, roundingMode, exact );
+        trueFlags = *genLoops_trueFlagsPtr;
+        if ( writeGenOutputs_ui32( trueZ, trueFlags ) ) break;
+    }
+
+}
+
+void
+ gen_a_bf16_z_i32_rx(
+     int_fast32_t trueFunction( bfloat16_t, uint_fast8_t, bool ),
+     uint_fast8_t roundingMode,
+     bool exact
+ )
+{
+    union ui16_bf16 uA;
+    int_fast32_t trueZ;
+    uint_fast8_t trueFlags;
+
+    genCases_bf16_a_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_bf16_a_next();
+        uA.f = genCases_bf16_a;
+        writeHex_ui16( uA.ui, ' ' );
+        *genLoops_trueFlagsPtr = 0;
+        trueZ = trueFunction( genCases_bf16_a, roundingMode, exact );
+        trueFlags = *genLoops_trueFlagsPtr;
+        if ( writeGenOutputs_ui32( trueZ, trueFlags ) ) break;
+    }
+
+}
+
 void gen_a_bf16_z_f32( float32_t trueFunction( bfloat16_t ) )
 {
     union ui16_bf16 uA;
@@ -1407,6 +1554,30 @@ void gen_a_bf16_z_f32( float32_t trueFunction( bfloat16_t ) )
 
 }
 
+#ifdef FLOAT64
+
+void gen_a_bf16_z_f64( float64_t trueFunction( bfloat16_t ) )
+{
+    union ui16_bf16 uA;
+    union ui64_f64 uTrueZ;
+    uint_fast8_t trueFlags;
+
+    genCases_bf16_a_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_bf16_a_next();
+        uA.f = genCases_bf16_a;
+        writeHex_ui16( uA.ui, ' ' );
+        *genLoops_trueFlagsPtr = 0;
+        uTrueZ.f = trueFunction( genCases_bf16_a );
+        trueFlags = *genLoops_trueFlagsPtr;
+        if ( writeGenOutputs_ui64( uTrueZ.ui, trueFlags ) ) break;
+    }
+
+}
+
+#endif
+
 void gen_a_f32_z_bf16( bfloat16_t trueFunction( float32_t ) )
 {
     union ui32_f32 uA;
@@ -1426,6 +1597,119 @@ void gen_a_f32_z_bf16( bfloat16_t trueFunction( float32_t ) )
     }
 
 }
+
+#ifdef FLOAT64
+
+void gen_a_f64_z_bf16( bfloat16_t trueFunction( float64_t ) )
+{
+    union ui64_f64 uA;
+    union ui16_bf16 uTrueZ;
+    uint_fast8_t trueFlags;
+
+    genCases_f64_a_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_f64_a_next();
+        uA.f = genCases_f64_a;
+        writeHex_ui64( uA.ui, ' ' );
+        *genLoops_trueFlagsPtr = 0;
+        uTrueZ.f = trueFunction( genCases_f64_a );
+        trueFlags = *genLoops_trueFlagsPtr;
+        if ( writeGenOutputs_ui16( uTrueZ.ui, trueFlags ) ) break;
+    }
+
+}
+
+#endif
+
+void gen_az_bf16( bfloat16_t trueFunction( bfloat16_t ) )
+{
+    union ui16_bf16 u;
+    uint_fast8_t trueFlags;
+
+    genCases_bf16_a_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_bf16_a_next();
+        u.f = genCases_bf16_a;
+        writeHex_ui16( u.ui, ' ' );
+        *genLoops_trueFlagsPtr = 0;
+        u.f = trueFunction( genCases_bf16_a );
+        trueFlags = *genLoops_trueFlagsPtr;
+        if ( writeGenOutputs_ui16( u.ui, trueFlags ) ) break;
+    }
+
+}
+
+void gen_abz_bf16( bfloat16_t trueFunction( bfloat16_t, bfloat16_t ) )
+{
+    union ui16_bf16 u;
+    uint_fast8_t trueFlags;
+
+    genCases_bf16_ab_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_bf16_ab_next();
+        u.f = genCases_bf16_a;
+        writeHex_ui16( u.ui, ' ' );
+        u.f = genCases_bf16_b;
+        writeHex_ui16( u.ui, ' ' );
+        *genLoops_trueFlagsPtr = 0;
+        u.f = trueFunction( genCases_bf16_a, genCases_bf16_b );
+        trueFlags = *genLoops_trueFlagsPtr;
+        if ( writeGenOutputs_ui16( u.ui, trueFlags ) ) break;
+    }
+
+}
+
+void
+ gen_abcz_bf16(
+     bfloat16_t trueFunction( bfloat16_t, bfloat16_t, bfloat16_t ) )
+{
+    union ui16_bf16 u;
+    uint_fast8_t trueFlags;
+
+    genCases_bf16_abc_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_bf16_abc_next();
+        u.f = genCases_bf16_a;
+        writeHex_ui16( u.ui, ' ' );
+        u.f = genCases_bf16_b;
+        writeHex_ui16( u.ui, ' ' );
+        u.f = genCases_bf16_c;
+        writeHex_ui16( u.ui, ' ' );
+        *genLoops_trueFlagsPtr = 0;
+        u.f =
+            trueFunction( genCases_bf16_a, genCases_bf16_b, genCases_bf16_c );
+        trueFlags = *genLoops_trueFlagsPtr;
+        if ( writeGenOutputs_ui16( u.ui, trueFlags ) ) break;
+    }
+
+}
+
+void gen_ab_bf16_z_bool( bool trueFunction( bfloat16_t, bfloat16_t ) )
+{
+    union ui16_bf16 u;
+    bool trueZ;
+    uint_fast8_t trueFlags;
+
+    genCases_bf16_ab_init();
+    checkEnoughCases();
+    while ( ! genLoops_stop && (! genCases_done || genLoops_forever) ) {
+        genCases_bf16_ab_next();
+        u.f = genCases_bf16_a;
+        writeHex_ui16( u.ui, ' ' );
+        u.f = genCases_bf16_b;
+        writeHex_ui16( u.ui, ' ' );
+        *genLoops_trueFlagsPtr = 0;
+        trueZ = trueFunction( genCases_bf16_a, genCases_bf16_b );
+        trueFlags = *genLoops_trueFlagsPtr;
+        if ( writeGenOutputs_bool( trueZ, trueFlags ) ) break;
+    }
+
+}
+
 #endif // BFLOAT16
 
 void

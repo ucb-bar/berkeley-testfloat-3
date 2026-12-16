@@ -50,6 +50,8 @@ void writeCase_abc_f16( float16_t, float16_t, float16_t );
 #endif
 #ifdef BFLOAT16
 void writeCase_a_bf16( bfloat16_t );
+void writeCase_ab_bf16( bfloat16_t, bfloat16_t );
+void writeCase_abc_bf16( bfloat16_t, bfloat16_t, bfloat16_t );
 #endif // BFLOAT16
 void writeCase_a_f32( float32_t, const char * );
 void writeCase_ab_f32( float32_t, float32_t );
