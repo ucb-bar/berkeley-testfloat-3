@@ -130,6 +130,29 @@ void ver_abcz_f16( float16_t ( float16_t, float16_t, float16_t ) );
 void ver_ab_f16_z_bool( bool ( float16_t, float16_t ) );
 #endif
 
+#ifdef BFLOAT16
+void ver_a_ui32_z_bf16( bfloat16_t ( uint32_t ) );
+void ver_a_i32_z_bf16( bfloat16_t ( int32_t ) );
+void
+ ver_a_bf16_z_ui32_rx(
+     uint_fast32_t ( bfloat16_t, uint_fast8_t, bool ), uint_fast8_t, bool );
+void
+ ver_a_bf16_z_i32_rx(
+     int_fast32_t ( bfloat16_t, uint_fast8_t, bool ), uint_fast8_t, bool );
+void ver_a_bf16_z_f32( float32_t ( bfloat16_t ) );
+#ifdef FLOAT64
+void ver_a_bf16_z_f64( float64_t ( bfloat16_t ) );
+#endif
+void ver_a_f32_z_bf16( bfloat16_t ( float32_t ) );
+#ifdef FLOAT64
+void ver_a_f64_z_bf16( bfloat16_t ( float64_t ) );
+#endif
+void ver_az_bf16( bfloat16_t ( bfloat16_t ) );
+void ver_abz_bf16( bfloat16_t ( bfloat16_t, bfloat16_t ) );
+void ver_abcz_bf16( bfloat16_t ( bfloat16_t, bfloat16_t, bfloat16_t ) );
+void ver_ab_bf16_z_bool( bool ( bfloat16_t, bfloat16_t ) );
+#endif // BFLOAT16
+
 void
  ver_a_f32_z_ui32_rx(
      uint_fast32_t ( float32_t, uint_fast8_t, bool ), uint_fast8_t, bool );
