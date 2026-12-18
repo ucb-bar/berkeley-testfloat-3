@@ -93,6 +93,8 @@ OBJS_WRITECASE = \
   writeCase_a_bf16$(OBJ) \
   writeCase_ab_f16$(OBJ) \
   writeCase_abc_f16$(OBJ) \
+  writeCase_ab_bf16$(OBJ) \
+  writeCase_abc_bf16$(OBJ) \
   writeCase_a_f32$(OBJ) \
   writeCase_ab_f32$(OBJ) \
   writeCase_abc_f32$(OBJ) \

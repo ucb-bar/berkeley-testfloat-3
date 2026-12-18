@@ -56,6 +56,9 @@ enum {
     TYPE_F16,
     TYPE_F16_2,
     TYPE_F16_3,
+    TYPE_BF16,
+    TYPE_BF16_2,
+    TYPE_BF16_3,
     TYPE_F32,
     TYPE_F32_2,
     TYPE_F32_3,
@@ -91,6 +94,10 @@ int main( int argc, char *argv[] )
 #ifdef FLOAT16
     float16_t (*trueFunction_abz_f16)( float16_t, float16_t );
     bool (*trueFunction_ab_f16_z_bool)( float16_t, float16_t );
+#endif
+#ifdef BFLOAT16
+    bfloat16_t (*trueFunction_abz_bf16)( bfloat16_t, bfloat16_t );
+    bool (*trueFunction_ab_bf16_z_bool)( bfloat16_t, bfloat16_t );
 #endif
     float32_t (*trueFunction_abz_f32)( float32_t, float32_t );
     bool (*trueFunction_ab_f32_z_bool)( float32_t, float32_t );
@@ -193,6 +200,9 @@ int main( int argc, char *argv[] )
 "  <float>:\n"
 #ifdef FLOAT16
 "    f16              --Binary 16-bit floating-point (half-precision).\n"
+#endif
+#ifdef BFLOAT16
+"    bf16             --Binary 16-bit brain floating-point (bfloat16).\n"
 #endif
 "    f32              --Binary 32-bit floating-point (single-precision).\n"
 #ifdef FLOAT64
@@ -313,6 +323,13 @@ int main( int argc, char *argv[] )
             functionCode = TYPE_F16;
             goto absorbArg;
 #endif
+#ifdef BFLOAT16
+        } else if (
+            ! strcmp( argPtr, "bf16" ) || ! strcmp( argPtr, "bfloat16" )
+        ) {
+            functionCode = TYPE_BF16;
+            goto absorbArg;
+#endif
         } else if (
             ! strcmp( argPtr, "f32" ) || ! strcmp( argPtr, "float32" )
         ) {
@@ -405,6 +422,17 @@ int main( int argc, char *argv[] )
         break;
      case TYPE_F16_3:
         gen_abc_f16();
+        break;
+#endif
+#ifdef BFLOAT16
+     case TYPE_BF16:
+        gen_a_bf16();
+        break;
+     case TYPE_BF16_2:
+        gen_ab_bf16();
+        break;
+     case TYPE_BF16_3:
+        gen_abc_bf16();
         break;
 #endif
      case TYPE_F32:
@@ -626,11 +654,64 @@ int main( int argc, char *argv[] )
         /*--------------------------------------------------------------------
         *--------------------------------------------------------------------*/
 #ifdef BFLOAT16
+     case UI32_TO_BF16:
+        gen_a_ui32_z_bf16( ui32_to_bf16 );
+        break;
+     case I32_TO_BF16:
+        gen_a_i32_z_bf16( i32_to_bf16 );
+        break;
+     case BF16_TO_UI32:
+        gen_a_bf16_z_ui32_rx( bf16_to_ui32, roundingMode, exact );
+        break;
+     case BF16_TO_I32:
+        gen_a_bf16_z_i32_rx( bf16_to_i32, roundingMode, exact );
+        break;
      case BF16_TO_F32:
         gen_a_bf16_z_f32( bf16_to_f32 );
         break;
+#ifdef FLOAT64
+     case BF16_TO_F64:
+        gen_a_bf16_z_f64( bf16_to_f64 );
+        break;
+#endif
      case F32_TO_BF16:
         gen_a_f32_z_bf16( f32_to_bf16 );
+        break;
+#ifdef FLOAT64
+     case F64_TO_BF16:
+        gen_a_f64_z_bf16( f64_to_bf16 );
+        break;
+#endif
+     case BF16_ADD:
+        trueFunction_abz_bf16 = bf16_add;
+        goto gen_abz_bf16;
+     case BF16_SUB:
+        trueFunction_abz_bf16 = bf16_sub;
+        goto gen_abz_bf16;
+     case BF16_MUL:
+        trueFunction_abz_bf16 = bf16_mul;
+        goto gen_abz_bf16;
+     case BF16_DIV:
+        trueFunction_abz_bf16 = bf16_div;
+     gen_abz_bf16:
+        gen_abz_bf16( trueFunction_abz_bf16 );
+        break;
+     case BF16_MULADD:
+        gen_abcz_bf16( bf16_mulAdd );
+        break;
+     case BF16_SQRT:
+        gen_az_bf16( bf16_sqrt );
+        break;
+     case BF16_EQ:
+        trueFunction_ab_bf16_z_bool = bf16_eq;
+        goto gen_ab_bf16_z_bool;
+     case BF16_LE:
+        trueFunction_ab_bf16_z_bool = bf16_le;
+        goto gen_ab_bf16_z_bool;
+     case BF16_LT:
+        trueFunction_ab_bf16_z_bool = bf16_lt;
+     gen_ab_bf16_z_bool:
+        gen_ab_bf16_z_bool( trueFunction_ab_bf16_z_bool );
         break;
 #endif // BFLOAT16
         /*--------------------------------------------------------------------

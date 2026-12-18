@@ -146,8 +146,27 @@ const struct functionInfo functionInfos[NUM_FUNCTIONS] = {
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
 #ifdef BFLOAT16
+    { "ui32_to_bf16",   ARG_1 | EFF_R },
+    { "i32_to_bf16",    ARG_1 | EFF_R },
+    { "bf16_to_ui32",   ARG_1 | ARG_R | ARG_E },
+    { "bf16_to_i32",    ARG_1 | ARG_R | ARG_E },
     { "bf16_to_f32",    ARG_1 },
+#ifdef FLOAT64
+    { "bf16_to_f64",    ARG_1 },
+#endif
     { "f32_to_bf16",    ARG_1 },
+#ifdef FLOAT64
+    { "f64_to_bf16",    ARG_1 | EFF_R | EFF_T },
+#endif
+    { "bf16_add",         ARG_2 | EFF_R         },
+    { "bf16_sub",         ARG_2 | EFF_R         },
+    { "bf16_mul",         ARG_2 | EFF_R | EFF_T },
+    { "bf16_mulAdd",              EFF_R | EFF_T },
+    { "bf16_div",         ARG_2 | EFF_R         },
+    { "bf16_sqrt",        ARG_1 | EFF_R         },
+    { "bf16_eq",          ARG_2                 },
+    { "bf16_le",          ARG_2                 },
+    { "bf16_lt",          ARG_2                 },
 #endif // BFLOAT16
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
