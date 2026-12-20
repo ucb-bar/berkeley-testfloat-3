@@ -154,7 +154,7 @@ const struct functionInfo functionInfos[NUM_FUNCTIONS] = {
 #ifdef FLOAT64
     { "bf16_to_f64",    ARG_1 },
 #endif
-    { "f32_to_bf16",    ARG_1 },
+    { "f32_to_bf16",    ARG_1 | EFF_R | EFF_T },
 #ifdef FLOAT64
     { "f64_to_bf16",    ARG_1 | EFF_R | EFF_T },
 #endif

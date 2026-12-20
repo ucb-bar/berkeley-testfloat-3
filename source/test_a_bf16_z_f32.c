@@ -51,7 +51,6 @@ void
  test_a_bf16_z_f32(
      float32_t trueFunction( bfloat16_t ), float32_t subjFunction( bfloat16_t ) )
 {
-    printf(__func__);
     int count;
     float32_t trueZ;
     uint_fast8_t trueFlags;
