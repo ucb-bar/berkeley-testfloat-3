@@ -1037,6 +1037,19 @@ static void extF80MToFloatX( const extFloat80_t *aPtr, struct floatX *xPtr )
     exp = uiA64 & 0x7FFF;
     sig.v64 = 0;
     sig.v0  = aSPtr->signif;
+#ifndef EXTFLOAT80_UNSUPPORTED_BY_VALUE
+    /*------------------------------------------------------------------------
+    | An unnormal, pseudo-infinity, or pseudo-NaN (nonzero exponent field,
+    | integer bit 0) is an unsupported operand, as on the Intel 80387 and
+    | later:  every operation given one raises the invalid exception and
+    | returns a NaN (or the integer result for a NaN, or false).
+    *------------------------------------------------------------------------*/
+    if ( exp && ! (sig.v0 & UINT64_C( 0x8000000000000000 )) ) {
+        slowfloat_exceptionFlags |= softfloat_flag_invalid;
+        xPtr->isNaN = true;
+        return;
+    }
+#endif
     if ( exp == 0x7FFF ) {
         if ( sig.v0 & UINT64_C( 0x7FFFFFFFFFFFFFFF ) ) {
             xPtr->isNaN = true;
