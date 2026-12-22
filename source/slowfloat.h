@@ -49,6 +49,9 @@ extern uint_fast8_t slow_extF80_roundingPrecision;
 #ifdef FLOAT16
 float16_t slow_ui32_to_f16( uint32_t );
 #endif
+#ifdef BFLOAT16
+bfloat16_t slow_ui32_to_bf16( uint32_t );
+#endif
 float32_t slow_ui32_to_f32( uint32_t );
 #ifdef FLOAT64
 float64_t slow_ui32_to_f64( uint32_t );
@@ -74,6 +77,9 @@ void slow_ui64_to_f128M( uint64_t, float128_t * );
 #endif
 #ifdef FLOAT16
 float16_t slow_i32_to_f16( int32_t );
+#endif
+#ifdef BFLOAT16
+bfloat16_t slow_i32_to_bf16( int32_t );
 #endif
 float32_t slow_i32_to_f32( int32_t );
 #ifdef FLOAT64
@@ -134,6 +140,24 @@ bool slow_f16_le_quiet( float16_t, float16_t );
 bool slow_f16_lt_quiet( float16_t, float16_t );
 #endif
 
+#ifdef BFLOAT16
+uint_fast32_t slow_bf16_to_ui32( bfloat16_t, uint_fast8_t, bool );
+int_fast32_t slow_bf16_to_i32( bfloat16_t, uint_fast8_t, bool );
+float32_t slow_bf16_to_f32( bfloat16_t );
+#ifdef FLOAT64
+float64_t slow_bf16_to_f64( bfloat16_t );
+#endif
+bfloat16_t slow_bf16_add( bfloat16_t, bfloat16_t );
+bfloat16_t slow_bf16_sub( bfloat16_t, bfloat16_t );
+bfloat16_t slow_bf16_mul( bfloat16_t, bfloat16_t );
+bfloat16_t slow_bf16_mulAdd( bfloat16_t, bfloat16_t, bfloat16_t );
+bfloat16_t slow_bf16_div( bfloat16_t, bfloat16_t );
+bfloat16_t slow_bf16_sqrt( bfloat16_t );
+bool slow_bf16_eq( bfloat16_t, bfloat16_t );
+bool slow_bf16_le( bfloat16_t, bfloat16_t );
+bool slow_bf16_lt( bfloat16_t, bfloat16_t );
+#endif
+
 uint_fast32_t slow_f32_to_ui32( float32_t, uint_fast8_t, bool );
 uint_fast64_t slow_f32_to_ui64( float32_t, uint_fast8_t, bool );
 int_fast32_t slow_f32_to_i32( float32_t, uint_fast8_t, bool );
@@ -144,6 +168,9 @@ int_fast32_t slow_f32_to_i32_r_minMag( float32_t, bool );
 int_fast64_t slow_f32_to_i64_r_minMag( float32_t, bool );
 #ifdef FLOAT16
 float16_t slow_f32_to_f16( float32_t );
+#endif
+#ifdef BFLOAT16
+bfloat16_t slow_f32_to_bf16( float32_t );
 #endif
 #ifdef FLOAT64
 float64_t slow_f32_to_f64( float32_t );
@@ -180,6 +207,9 @@ int_fast32_t slow_f64_to_i32_r_minMag( float64_t, bool );
 int_fast64_t slow_f64_to_i64_r_minMag( float64_t, bool );
 #ifdef FLOAT16
 float16_t slow_f64_to_f16( float64_t );
+#endif
+#ifdef BFLOAT16
+bfloat16_t slow_f64_to_bf16( float64_t );
 #endif
 float32_t slow_f64_to_f32( float64_t );
 #ifdef EXTFLOAT80

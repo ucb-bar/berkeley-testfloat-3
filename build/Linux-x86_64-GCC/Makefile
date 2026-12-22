@@ -148,8 +148,18 @@ OBJS_TEST = \
   test_a_f16_z_i32_x$(OBJ) \
   test_a_f16_z_i64_x$(OBJ) \
   test_a_f16_z_f32$(OBJ) \
+  test_a_ui32_z_bf16$(OBJ) \
+  test_a_i32_z_bf16$(OBJ) \
+  test_a_bf16_z_ui32_rx$(OBJ) \
+  test_a_bf16_z_i32_rx$(OBJ) \
   test_a_bf16_z_f32$(OBJ) \
+  test_a_bf16_z_f64$(OBJ) \
   test_a_f32_z_bf16$(OBJ) \
+  test_a_f64_z_bf16$(OBJ) \
+  test_az_bf16$(OBJ) \
+  test_abz_bf16$(OBJ) \
+  test_abcz_bf16$(OBJ) \
+  test_ab_bf16_z_bool$(OBJ) \
   test_a_f16_z_f64$(OBJ) \
   test_a_f16_z_extF80$(OBJ) \
   test_a_f16_z_f128$(OBJ) \

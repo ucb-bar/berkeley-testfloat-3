@@ -52,6 +52,9 @@ uint_fast8_t slow_extF80_roundingPrecision;
 #ifdef FLOAT16
 union ui16_f16 { uint16_t ui; float16_t f; };
 #endif
+#ifdef BFLOAT16
+union ui16_bf16 { uint16_t ui; bfloat16_t f; };
+#endif
 union ui32_f32 { uint32_t ui; float32_t f; };
 #ifdef FLOAT64
 union ui64_f64 { uint64_t ui; float64_t f; };
@@ -75,6 +78,62 @@ static const struct floatX floatXPositiveZero =
     { false, false, true, false, 0, { 0, 0 } };
 static const struct floatX floatXNegativeZero =
     { false, false, true, true, 0, { 0, 0 } };
+
+#ifdef BFLOAT16
+
+static
+void
+ roundFloatXTo8(
+     bool isTiny, struct floatX *xPtr, uint_fast8_t roundingMode, bool exact )
+{
+    uint_fast64_t roundBits, sigX64;
+
+    sigX64 = xPtr->sig.v64;
+    roundBits = (sigX64 & UINT64_C( 0xFFFFFFFFFFFF )) | (xPtr->sig.v0 != 0);
+    if ( roundBits ) {
+        sigX64 &= UINT64_C( 0xFFFF000000000000 );
+        if ( exact ) slowfloat_exceptionFlags |= softfloat_flag_inexact;
+        if ( isTiny ) slowfloat_exceptionFlags |= softfloat_flag_underflow;
+        switch ( roundingMode ) {
+         case softfloat_round_near_even:
+            if ( roundBits < UINT64_C( 0x800000000000 ) ) goto noIncrement;
+            if (
+                (roundBits == UINT64_C( 0x800000000000 ))
+                    && !(sigX64 & UINT64_C( 0x1000000000000 ))
+            ) {
+                goto noIncrement;
+            }
+            break;
+         case softfloat_round_minMag:
+            goto noIncrement;
+         case softfloat_round_min:
+            if ( !xPtr->sign ) goto noIncrement;
+            break;
+         case softfloat_round_max:
+            if ( xPtr->sign ) goto noIncrement;
+            break;
+         case softfloat_round_near_maxMag:
+            if ( roundBits < UINT64_C( 0x800000000000 ) ) goto noIncrement;
+            break;
+#ifdef FLOAT_ROUND_ODD
+         case softfloat_round_odd:
+            sigX64 |= UINT64_C( 0x1000000000000 );
+            goto noIncrement;
+#endif
+        }
+        sigX64 += UINT64_C( 0x1000000000000 );
+        if ( sigX64 == UINT64_C( 0x0100000000000000 ) ) {
+            ++xPtr->exp;
+            sigX64 = UINT64_C( 0x0080000000000000 );
+        }
+     noIncrement:
+        xPtr->sig.v64 = sigX64;
+        xPtr->sig.v0  = 0;
+    }
+
+}
+
+#endif
 
 static
 void
@@ -738,6 +797,144 @@ static float16_t floatXToF16( const struct floatX *xPtr )
     uiZ = (uint_fast16_t) exp<<10;
     if ( x.sign ) uiZ |= 0x8000;
     uiZ |= x.sig.v64>>45 & 0x03FF;
+ uiZ:
+    uZ.ui = uiZ;
+    return uZ.f;
+
+}
+
+#endif
+
+#ifdef BFLOAT16
+
+static void bf16ToFloatX( bfloat16_t a, struct floatX *xPtr )
+{
+    union ui16_bf16 uA;
+    uint_fast16_t uiA;
+    int_fast16_t exp;
+    uint_fast64_t sig64;
+
+    uA.f = a;
+    uiA = uA.ui;
+    xPtr->isNaN = false;
+    xPtr->isInf = false;
+    xPtr->isZero = false;
+    xPtr->sign = ((uiA & 0x8000) != 0);
+    exp = uiA>>7 & 0xFF;
+    sig64 = uiA & 0x007F;
+    sig64 <<= 48;
+    if ( exp == 0xFF ) {
+        if ( sig64 ) {
+            xPtr->isNaN = true;
+        } else {
+            xPtr->isInf = true;
+        }
+    } else if ( !exp ) {
+        if ( !sig64 ) {
+            xPtr->isZero = true;
+        } else {
+            exp = 1 - 0x7F;
+            do {
+                --exp;
+                sig64 <<= 1;
+            } while ( sig64 < UINT64_C( 0x0080000000000000 ) );
+            xPtr->exp = exp;
+        }
+    } else {
+        xPtr->exp = exp - 0x7F;
+        sig64 |= UINT64_C( 0x0080000000000000 );
+    }
+    xPtr->sig.v64 = sig64;
+    xPtr->sig.v0  = 0;
+
+}
+
+static bfloat16_t floatXToBF16( const struct floatX *xPtr )
+{
+    uint_fast16_t uiZ;
+    struct floatX x, savedX;
+    bool isTiny;
+    int_fast32_t exp;
+    union ui16_bf16 uZ;
+
+    if ( xPtr->isNaN ) {
+        uiZ = 0xFFFF;
+        goto uiZ;
+    }
+    if ( xPtr->isInf ) {
+        uiZ = xPtr->sign ? 0xFF80 : 0x7F80;
+        goto uiZ;
+    }
+    if ( xPtr->isZero ) {
+        uiZ = xPtr->sign ? 0x8000 : 0;
+        goto uiZ;
+    }
+    x = *xPtr;
+    while ( UINT64_C( 0x0100000000000000 ) <= x.sig.v64 ) {
+        ++x.exp;
+        x.sig = shortShiftRightJam128( x.sig, 1 );
+    }
+    while ( x.sig.v64 < UINT64_C( 0x0080000000000000 ) ) {
+        --x.exp;
+        x.sig = shortShiftLeft128( x.sig, 1 );
+    }
+    savedX = x;
+    isTiny =
+        (slowfloat_detectTininess == softfloat_tininess_beforeRounding)
+            && (x.exp + 0x7F <= 0);
+    roundFloatXTo8( isTiny, &x, slowfloat_roundingMode, true );
+    exp = x.exp + 0x7F;
+    if ( 0xFF <= exp ) {
+        slowfloat_exceptionFlags |=
+            softfloat_flag_overflow | softfloat_flag_inexact;
+        if ( x.sign ) {
+            switch ( slowfloat_roundingMode ) {
+             case softfloat_round_near_even:
+             case softfloat_round_min:
+             case softfloat_round_near_maxMag:
+                uiZ = 0xFF80;
+                break;
+             case softfloat_round_minMag:
+             case softfloat_round_max:
+             case softfloat_round_odd:
+                uiZ = 0xFF7F;
+                break;
+            }
+        } else {
+            switch ( slowfloat_roundingMode ) {
+             case softfloat_round_near_even:
+             case softfloat_round_max:
+             case softfloat_round_near_maxMag:
+                uiZ = 0x7F80;
+                break;
+             case softfloat_round_minMag:
+             case softfloat_round_min:
+             case softfloat_round_odd:
+                uiZ = 0x7F7F;
+                break;
+            }
+        }
+        goto uiZ;
+    }
+    if ( exp <= 0 ) {
+        isTiny = true;
+        x = savedX;
+        exp = x.exp + 0x7F;
+        if ( exp < -11 ) {
+            x.sig.v0 = (x.sig.v64 != 0) || (x.sig.v0 != 0);
+            x.sig.v64 = 0;
+        } else {
+            while ( exp <= 0 ) {
+                ++exp;
+                x.sig = shortShiftRightJam128( x.sig, 1 );
+            }
+        }
+        roundFloatXTo8( isTiny, &x, slowfloat_roundingMode, true );
+        exp = (UINT64_C( 0x0080000000000000 ) <= x.sig.v64) ? 1 : 0;
+    }
+    uiZ = (uint_fast16_t) exp<<7;
+    if ( x.sign ) uiZ |= 0x8000;
+    uiZ |= x.sig.v64>>48 & 0x007F;
  uiZ:
     uZ.ui = uiZ;
     return uZ.f;
@@ -2042,6 +2239,19 @@ float16_t slow_ui32_to_f16( uint32_t a )
 
 #endif
 
+#ifdef BFLOAT16
+
+bfloat16_t slow_ui32_to_bf16( uint32_t a )
+{
+    struct floatX x;
+
+    ui32ToFloatX( a, &x );
+    return floatXToBF16( &x );
+
+}
+
+#endif
+
 float32_t slow_ui32_to_f32( uint32_t a )
 {
     struct floatX x;
@@ -2159,6 +2369,19 @@ float16_t slow_i32_to_f16( int32_t a )
 
     i32ToFloatX( a, &x );
     return floatXToF16( &x );
+
+}
+
+#endif
+
+#ifdef BFLOAT16
+
+bfloat16_t slow_i32_to_bf16( int32_t a )
+{
+    struct floatX x;
+
+    i32ToFloatX( a, &x );
+    return floatXToBF16( &x );
 
 }
 
@@ -2561,6 +2784,156 @@ bool slow_f16_lt_quiet( float16_t a, float16_t b )
 
 #endif
 
+#ifdef BFLOAT16
+
+uint_fast32_t
+ slow_bf16_to_ui32( bfloat16_t a, uint_fast8_t roundingMode, bool exact )
+{
+    struct floatX x;
+
+    bf16ToFloatX( a, &x );
+    return floatXToUI32( &x, roundingMode, exact );
+
+}
+
+int_fast32_t
+ slow_bf16_to_i32( bfloat16_t a, uint_fast8_t roundingMode, bool exact )
+{
+    struct floatX x;
+
+    bf16ToFloatX( a, &x );
+    return floatXToI32( &x, roundingMode, exact );
+
+}
+
+float32_t slow_bf16_to_f32( bfloat16_t a )
+{
+    struct floatX x;
+
+    bf16ToFloatX( a, &x );
+    return floatXToF32( &x );
+
+}
+
+#ifdef FLOAT64
+
+float64_t slow_bf16_to_f64( bfloat16_t a )
+{
+    struct floatX x;
+
+    bf16ToFloatX( a, &x );
+    return floatXToF64( &x );
+
+}
+
+#endif
+
+bfloat16_t slow_bf16_add( bfloat16_t a, bfloat16_t b )
+{
+    struct floatX x, y;
+
+    bf16ToFloatX( a, &x );
+    bf16ToFloatX( b, &y );
+    floatXAdd( &x, &y );
+    return floatXToBF16( &x );
+
+}
+
+bfloat16_t slow_bf16_sub( bfloat16_t a, bfloat16_t b )
+{
+    struct floatX x, y;
+
+    bf16ToFloatX( a, &x );
+    bf16ToFloatX( b, &y );
+    y.sign = !y.sign;
+    floatXAdd( &x, &y );
+    return floatXToBF16( &x );
+
+}
+
+bfloat16_t slow_bf16_mul( bfloat16_t a, bfloat16_t b )
+{
+    struct floatX x, y;
+
+    bf16ToFloatX( a, &x );
+    bf16ToFloatX( b, &y );
+    floatXMul( &x, &y );
+    return floatXToBF16( &x );
+
+}
+
+bfloat16_t slow_bf16_mulAdd( bfloat16_t a, bfloat16_t b, bfloat16_t c )
+{
+    struct floatX x, y;
+
+    bf16ToFloatX( a, &x );
+    bf16ToFloatX( b, &y );
+    floatXMul( &x, &y );
+    bf16ToFloatX( c, &y );
+    floatXAdd( &x, &y );
+    return floatXToBF16( &x );
+
+}
+
+bfloat16_t slow_bf16_div( bfloat16_t a, bfloat16_t b )
+{
+    struct floatX x, y;
+
+    bf16ToFloatX( a, &x );
+    bf16ToFloatX( b, &y );
+    floatXDiv( &x, &y );
+    return floatXToBF16( &x );
+
+}
+
+bfloat16_t slow_bf16_sqrt( bfloat16_t a )
+{
+    struct floatX x;
+
+    bf16ToFloatX( a, &x );
+    floatXSqrt( &x );
+    return floatXToBF16( &x );
+
+}
+
+bool slow_bf16_eq( bfloat16_t a, bfloat16_t b )
+{
+    struct floatX x, y;
+
+    bf16ToFloatX( a, &x );
+    bf16ToFloatX( b, &y );
+    return floatXEq( &x, &y );
+
+}
+
+bool slow_bf16_le( bfloat16_t a, bfloat16_t b )
+{
+    struct floatX x, y;
+
+    bf16ToFloatX( a, &x );
+    bf16ToFloatX( b, &y );
+    if ( x.isNaN || y.isNaN ) {
+        slowfloat_exceptionFlags |= softfloat_flag_invalid;
+    }
+    return floatXLe( &x, &y );
+
+}
+
+bool slow_bf16_lt( bfloat16_t a, bfloat16_t b )
+{
+    struct floatX x, y;
+
+    bf16ToFloatX( a, &x );
+    bf16ToFloatX( b, &y );
+    if ( x.isNaN || y.isNaN ) {
+        slowfloat_exceptionFlags |= softfloat_flag_invalid;
+    }
+    return floatXLt( &x, &y );
+
+}
+
+#endif
+
 uint_fast32_t
  slow_f32_to_ui32( float32_t a, uint_fast8_t roundingMode, bool exact )
 {
@@ -2645,6 +3018,19 @@ float16_t slow_f32_to_f16( float32_t a )
 
     f32ToFloatX( a, &x );
     return floatXToF16( &x );
+
+}
+
+#endif
+
+#ifdef BFLOAT16
+
+bfloat16_t slow_f32_to_bf16( float32_t a )
+{
+    struct floatX x;
+
+    f32ToFloatX( a, &x );
+    return floatXToBF16( &x );
 
 }
 
@@ -2935,6 +3321,19 @@ float16_t slow_f64_to_f16( float64_t a )
 
     f64ToFloatX( a, &x );
     return floatXToF16( &x );
+
+}
+
+#endif
+
+#ifdef BFLOAT16
+
+bfloat16_t slow_f64_to_bf16( float64_t a )
+{
+    struct floatX x;
+
+    f64ToFloatX( a, &x );
+    return floatXToBF16( &x );
 
 }
 

@@ -80,6 +80,12 @@ void
     bool (*trueFunction_ab_f16_z_bool)( float16_t, float16_t );
     bool (*subjFunction_ab_f16_z_bool)( float16_t, float16_t );
 #endif
+#ifdef BFLOAT16
+    bfloat16_t (*trueFunction_abz_bf16)( bfloat16_t, bfloat16_t );
+    bfloat16_t (*subjFunction_abz_bf16)( bfloat16_t, bfloat16_t );
+    bool (*trueFunction_ab_bf16_z_bool)( bfloat16_t, bfloat16_t );
+    bool (*subjFunction_ab_bf16_z_bool)( bfloat16_t, bfloat16_t );
+#endif
     float32_t (*trueFunction_abz_f32)( float32_t, float32_t );
     float32_t (*subjFunction_abz_f32)( float32_t, float32_t );
     bool (*trueFunction_ab_f32_z_bool)( float32_t, float32_t );
@@ -320,6 +326,79 @@ void
      test_ab_f16_z_bool:
         test_ab_f16_z_bool(
             trueFunction_ab_f16_z_bool, subjFunction_ab_f16_z_bool );
+        break;
+#endif
+        /*--------------------------------------------------------------------
+        *--------------------------------------------------------------------*/
+#ifdef BFLOAT16
+     case UI32_TO_BF16:
+        test_a_ui32_z_bf16( slow_ui32_to_bf16, ui32_to_bf16 );
+        break;
+     case I32_TO_BF16:
+        test_a_i32_z_bf16( slow_i32_to_bf16, i32_to_bf16 );
+        break;
+     case BF16_TO_UI32:
+        test_a_bf16_z_ui32_rx(
+            slow_bf16_to_ui32, bf16_to_ui32, roundingMode, exact );
+        break;
+     case BF16_TO_I32:
+        test_a_bf16_z_i32_rx(
+            slow_bf16_to_i32, bf16_to_i32, roundingMode, exact );
+        break;
+     case BF16_TO_F32:
+        test_a_bf16_z_f32( slow_bf16_to_f32, bf16_to_f32 );
+        break;
+#ifdef FLOAT64
+     case BF16_TO_F64:
+        test_a_bf16_z_f64( slow_bf16_to_f64, bf16_to_f64 );
+        break;
+#endif
+     case F32_TO_BF16:
+        test_a_f32_z_bf16( slow_f32_to_bf16, f32_to_bf16 );
+        break;
+#ifdef FLOAT64
+     case F64_TO_BF16:
+        test_a_f64_z_bf16( slow_f64_to_bf16, f64_to_bf16 );
+        break;
+#endif
+     case BF16_ADD:
+        trueFunction_abz_bf16 = slow_bf16_add;
+        subjFunction_abz_bf16 = bf16_add;
+        goto test_abz_bf16;
+     case BF16_SUB:
+        trueFunction_abz_bf16 = slow_bf16_sub;
+        subjFunction_abz_bf16 = bf16_sub;
+        goto test_abz_bf16;
+     case BF16_MUL:
+        trueFunction_abz_bf16 = slow_bf16_mul;
+        subjFunction_abz_bf16 = bf16_mul;
+        goto test_abz_bf16;
+     case BF16_DIV:
+        trueFunction_abz_bf16 = slow_bf16_div;
+        subjFunction_abz_bf16 = bf16_div;
+     test_abz_bf16:
+        test_abz_bf16( trueFunction_abz_bf16, subjFunction_abz_bf16 );
+        break;
+     case BF16_MULADD:
+        test_abcz_bf16( slow_bf16_mulAdd, bf16_mulAdd );
+        break;
+     case BF16_SQRT:
+        test_az_bf16( slow_bf16_sqrt, bf16_sqrt );
+        break;
+     case BF16_EQ:
+        trueFunction_ab_bf16_z_bool = slow_bf16_eq;
+        subjFunction_ab_bf16_z_bool = bf16_eq;
+        goto test_ab_bf16_z_bool;
+     case BF16_LE:
+        trueFunction_ab_bf16_z_bool = slow_bf16_le;
+        subjFunction_ab_bf16_z_bool = bf16_le;
+        goto test_ab_bf16_z_bool;
+     case BF16_LT:
+        trueFunction_ab_bf16_z_bool = slow_bf16_lt;
+        subjFunction_ab_bf16_z_bool = bf16_lt;
+     test_ab_bf16_z_bool:
+        test_ab_bf16_z_bool(
+            trueFunction_ab_bf16_z_bool, subjFunction_ab_bf16_z_bool );
         break;
 #endif
         /*--------------------------------------------------------------------
@@ -974,6 +1053,9 @@ int main( int argc, char *argv[] )
 "  <float>:\n"
 #ifdef FLOAT16
 "    f16              --Binary 16-bit floating-point (half-precision).\n"
+#endif
+#ifdef BFLOAT16
+"    bf16             --Binary 16-bit brain floating-point (bfloat16).\n"
 #endif
 "    f32              --Binary 32-bit floating-point (single-precision).\n"
 #ifdef FLOAT64

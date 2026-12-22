@@ -202,8 +202,44 @@ void
 /*----------------------------------------------------------------------------
 *----------------------------------------------------------------------------*/
 #ifdef BFLOAT16
+void test_a_ui32_z_bf16( bfloat16_t ( uint32_t ), bfloat16_t ( uint32_t ) );
+void test_a_i32_z_bf16( bfloat16_t ( int32_t ), bfloat16_t ( int32_t ) );
+void
+ test_a_bf16_z_ui32_rx(
+     uint_fast32_t ( bfloat16_t, uint_fast8_t, bool ),
+     uint_fast32_t ( bfloat16_t, uint_fast8_t, bool ),
+     uint_fast8_t,
+     bool
+ );
+void
+ test_a_bf16_z_i32_rx(
+     int_fast32_t ( bfloat16_t, uint_fast8_t, bool ),
+     int_fast32_t ( bfloat16_t, uint_fast8_t, bool ),
+     uint_fast8_t,
+     bool
+ );
 void test_a_bf16_z_f32( float32_t ( bfloat16_t ), float32_t ( bfloat16_t ) );
+#ifdef FLOAT64
+void test_a_bf16_z_f64( float64_t ( bfloat16_t ), float64_t ( bfloat16_t ) );
+#endif
 void test_a_f32_z_bf16( bfloat16_t ( float32_t ), bfloat16_t ( float32_t ) );
+#ifdef FLOAT64
+void test_a_f64_z_bf16( bfloat16_t ( float64_t ), bfloat16_t ( float64_t ) );
+#endif
+void test_az_bf16( bfloat16_t ( bfloat16_t ), bfloat16_t ( bfloat16_t ) );
+void
+ test_abz_bf16(
+     bfloat16_t ( bfloat16_t, bfloat16_t ),
+     bfloat16_t ( bfloat16_t, bfloat16_t )
+ );
+void
+ test_abcz_bf16(
+     bfloat16_t ( bfloat16_t, bfloat16_t, bfloat16_t ),
+     bfloat16_t ( bfloat16_t, bfloat16_t, bfloat16_t )
+ );
+void
+ test_ab_bf16_z_bool(
+     bool ( bfloat16_t, bfloat16_t ), bool ( bfloat16_t, bfloat16_t ) );
 #endif // BFLOAT16
 
 /*----------------------------------------------------------------------------
