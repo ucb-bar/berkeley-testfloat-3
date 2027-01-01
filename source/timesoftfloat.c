@@ -109,6 +109,9 @@ static void reportTime( int_fast64_t count, clock_t clockTicks )
 #ifdef FLOAT16
 union ui16_f16 { uint16_t ui; float16_t f; };
 #endif
+#ifdef BFLOAT16
+union ui16_bf16 { uint16_t ui; bfloat16_t f; };
+#endif
 union ui32_f32 { uint32_t ui; float32_t f; };
 #ifdef FLOAT64
 union ui64_f64 { uint64_t ui; float64_t f; };
@@ -133,6 +136,39 @@ static const uint32_t inputs_ui32[numInputs_ui32] = {
 #ifdef FLOAT16
 
 static void time_a_ui32_z_f16( float16_t function( uint32_t ) )
+{
+    int_fast64_t count;
+    int inputNum;
+    clock_t startClock;
+    int_fast64_t i;
+    clock_t endClock;
+
+    count = 0;
+    inputNum = 0;
+    startClock = clock();
+    do {
+        for ( i = minIterations; i; --i ) {
+            function( inputs_ui32[inputNum] );
+            inputNum = (inputNum + 1) & (numInputs_ui32 - 1);
+        }
+        count += minIterations;
+    } while ( clock() - startClock < CLOCKS_PER_SEC );
+    inputNum = 0;
+    startClock = clock();
+    for ( i = count; i; --i ) {
+        function( inputs_ui32[inputNum] );
+        inputNum = (inputNum + 1) & (numInputs_ui32 - 1);
+    }
+    endClock = clock();
+    reportTime( count, endClock - startClock );
+
+}
+
+#endif
+
+#ifdef BFLOAT16
+
+static void time_a_ui32_z_bf16( bfloat16_t function( uint32_t ) )
 {
     int_fast64_t count;
     int inputNum;
@@ -499,6 +535,39 @@ static const int32_t inputs_i32[numInputs_i32] = {
 #ifdef FLOAT16
 
 static void time_a_i32_z_f16( float16_t function( int32_t ) )
+{
+    int_fast64_t count;
+    int inputNum;
+    clock_t startClock;
+    int_fast64_t i;
+    clock_t endClock;
+
+    count = 0;
+    inputNum = 0;
+    startClock = clock();
+    do {
+        for ( i = minIterations; i; --i ) {
+            function( inputs_i32[inputNum] );
+            inputNum = (inputNum + 1) & (numInputs_i32 - 1);
+        }
+        count += minIterations;
+    } while ( clock() - startClock < CLOCKS_PER_SEC );
+    inputNum = 0;
+    startClock = clock();
+    for ( i = count; i; --i ) {
+        function( inputs_i32[inputNum] );
+        inputNum = (inputNum + 1) & (numInputs_i32 - 1);
+    }
+    endClock = clock();
+    reportTime( count, endClock - startClock );
+
+}
+
+#endif
+
+#ifdef BFLOAT16
+
+static void time_a_i32_z_bf16( bfloat16_t function( int32_t ) )
 {
     int_fast64_t count;
     int inputNum;
@@ -1499,6 +1568,338 @@ static void time_az_f16_pos( float16_t function( float16_t ) )
 /*----------------------------------------------------------------------------
 *----------------------------------------------------------------------------*/
 
+#ifdef BFLOAT16
+
+enum { numInputs_bf16 = 32 };
+
+/*----------------------------------------------------------------------------
+| The upper halves of the 32-bit floating-point inputs in 'inputs_F32UI'.
+*----------------------------------------------------------------------------*/
+static const uint16_t inputs_BF16UI[numInputs_bf16] = {
+    0x4EFA, 0xC1D0, 0x8000, 0x3E69, 0xAF80, 0x3F80, 0x17BF, 0xE74A,
+    0x4E01, 0x7EE3, 0xBD80, 0xBFFE, 0x7981, 0x431F, 0xC100, 0x3D87,
+    0x4103, 0xBC00, 0xBF01, 0x4E6C, 0xC187, 0xC58B, 0x4F88, 0xDF00,
+    0xB7FF, 0x7E80, 0x46EF, 0x31C1, 0xDB42, 0x33F8, 0xA3BF, 0x537B
+};
+
+static
+void
+ time_a_bf16_z_ui32_rx(
+     uint_fast32_t function( bfloat16_t, uint_fast8_t, bool ),
+     uint_fast8_t roundingMode,
+     bool exact
+ )
+{
+    int_fast64_t count;
+    int inputNum;
+    clock_t startClock;
+    int_fast64_t i;
+    union ui16_bf16 uA;
+    clock_t endClock;
+
+    count = 0;
+    inputNum = 0;
+    startClock = clock();
+    do {
+        for ( i = minIterations; i; --i ) {
+            uA.ui = inputs_BF16UI[inputNum];
+            function( uA.f, roundingMode, exact );
+            inputNum = (inputNum + 1) & (numInputs_bf16 - 1);
+        }
+        count += minIterations;
+    } while ( clock() - startClock < CLOCKS_PER_SEC );
+    inputNum = 0;
+    startClock = clock();
+    for ( i = count; i; --i ) {
+        uA.ui = inputs_BF16UI[inputNum];
+        function( uA.f, roundingMode, exact );
+        inputNum = (inputNum + 1) & (numInputs_bf16 - 1);
+    }
+    endClock = clock();
+    reportTime( count, endClock - startClock );
+
+}
+
+static
+void
+ time_a_bf16_z_i32_rx(
+     int_fast32_t function( bfloat16_t, uint_fast8_t, bool ),
+     uint_fast8_t roundingMode,
+     bool exact
+ )
+{
+    int_fast64_t count;
+    int inputNum;
+    clock_t startClock;
+    int_fast64_t i;
+    union ui16_bf16 uA;
+    clock_t endClock;
+
+    count = 0;
+    inputNum = 0;
+    startClock = clock();
+    do {
+        for ( i = minIterations; i; --i ) {
+            uA.ui = inputs_BF16UI[inputNum];
+            function( uA.f, roundingMode, exact );
+            inputNum = (inputNum + 1) & (numInputs_bf16 - 1);
+        }
+        count += minIterations;
+    } while ( clock() - startClock < CLOCKS_PER_SEC );
+    inputNum = 0;
+    startClock = clock();
+    for ( i = count; i; --i ) {
+        uA.ui = inputs_BF16UI[inputNum];
+        function( uA.f, roundingMode, exact );
+        inputNum = (inputNum + 1) & (numInputs_bf16 - 1);
+    }
+    endClock = clock();
+    reportTime( count, endClock - startClock );
+
+}
+
+static void time_a_bf16_z_f32( float32_t function( bfloat16_t ) )
+{
+    int_fast64_t count;
+    int inputNum;
+    clock_t startClock;
+    int_fast64_t i;
+    union ui16_bf16 uA;
+    clock_t endClock;
+
+    count = 0;
+    inputNum = 0;
+    startClock = clock();
+    do {
+        for ( i = minIterations; i; --i ) {
+            uA.ui = inputs_BF16UI[inputNum];
+            function( uA.f );
+            inputNum = (inputNum + 1) & (numInputs_bf16 - 1);
+        }
+        count += minIterations;
+    } while ( clock() - startClock < CLOCKS_PER_SEC );
+    inputNum = 0;
+    startClock = clock();
+    for ( i = count; i; --i ) {
+        uA.ui = inputs_BF16UI[inputNum];
+        function( uA.f );
+        inputNum = (inputNum + 1) & (numInputs_bf16 - 1);
+    }
+    endClock = clock();
+    reportTime( count, endClock - startClock );
+
+}
+
+#ifdef FLOAT64
+
+static void time_a_bf16_z_f64( float64_t function( bfloat16_t ) )
+{
+    int_fast64_t count;
+    int inputNum;
+    clock_t startClock;
+    int_fast64_t i;
+    union ui16_bf16 uA;
+    clock_t endClock;
+
+    count = 0;
+    inputNum = 0;
+    startClock = clock();
+    do {
+        for ( i = minIterations; i; --i ) {
+            uA.ui = inputs_BF16UI[inputNum];
+            function( uA.f );
+            inputNum = (inputNum + 1) & (numInputs_bf16 - 1);
+        }
+        count += minIterations;
+    } while ( clock() - startClock < CLOCKS_PER_SEC );
+    inputNum = 0;
+    startClock = clock();
+    for ( i = count; i; --i ) {
+        uA.ui = inputs_BF16UI[inputNum];
+        function( uA.f );
+        inputNum = (inputNum + 1) & (numInputs_bf16 - 1);
+    }
+    endClock = clock();
+    reportTime( count, endClock - startClock );
+
+}
+
+#endif
+
+static void time_abz_bf16( bfloat16_t function( bfloat16_t, bfloat16_t ) )
+{
+    int_fast64_t count;
+    int inputNumA, inputNumB;
+    clock_t startClock;
+    int_fast64_t i;
+    union ui16_bf16 uA, uB;
+    clock_t endClock;
+
+    count = 0;
+    inputNumA = 0;
+    inputNumB = 0;
+    startClock = clock();
+    do {
+        for ( i = minIterations; i; --i ) {
+            uA.ui = inputs_BF16UI[inputNumA];
+            uB.ui = inputs_BF16UI[inputNumB];
+            function( uA.f, uB.f );
+            inputNumA = (inputNumA + 1) & (numInputs_bf16 - 1);
+            if ( ! inputNumA ) ++inputNumB;
+            inputNumB = (inputNumB + 1) & (numInputs_bf16 - 1);
+        }
+        count += minIterations;
+    } while ( clock() - startClock < CLOCKS_PER_SEC );
+    inputNumA = 0;
+    inputNumB = 0;
+    startClock = clock();
+    for ( i = count; i; --i ) {
+        uA.ui = inputs_BF16UI[inputNumA];
+        uB.ui = inputs_BF16UI[inputNumB];
+        function( uA.f, uB.f );
+        inputNumA = (inputNumA + 1) & (numInputs_bf16 - 1);
+        if ( ! inputNumA ) ++inputNumB;
+        inputNumB = (inputNumB + 1) & (numInputs_bf16 - 1);
+    }
+    endClock = clock();
+    reportTime( count, endClock - startClock );
+
+}
+
+static
+void
+ time_abcz_bf16( bfloat16_t function( bfloat16_t, bfloat16_t, bfloat16_t ) )
+{
+    int_fast64_t count;
+    int inputNumA, inputNumB, inputNumC;
+    clock_t startClock;
+    int_fast64_t i;
+    union ui16_bf16 uA, uB, uC;
+    clock_t endClock;
+
+    count = 0;
+    inputNumA = 0;
+    inputNumB = 0;
+    inputNumC = 0;
+    startClock = clock();
+    do {
+        for ( i = minIterations; i; --i ) {
+            uA.ui = inputs_BF16UI[inputNumA];
+            uB.ui = inputs_BF16UI[inputNumB];
+            uC.ui = inputs_BF16UI[inputNumC];
+            function( uA.f, uB.f, uC.f );
+            inputNumA = (inputNumA + 1) & (numInputs_bf16 - 1);
+            if ( ! inputNumA ) ++inputNumB;
+            inputNumB = (inputNumB + 1) & (numInputs_bf16 - 1);
+            if ( ! inputNumB ) ++inputNumC;
+            inputNumC = (inputNumC + 1) & (numInputs_bf16 - 1);
+        }
+        count += minIterations;
+    } while ( clock() - startClock < CLOCKS_PER_SEC );
+    inputNumA = 0;
+    inputNumB = 0;
+    inputNumC = 0;
+    startClock = clock();
+    for ( i = count; i; --i ) {
+        uA.ui = inputs_BF16UI[inputNumA];
+        uB.ui = inputs_BF16UI[inputNumB];
+        uC.ui = inputs_BF16UI[inputNumC];
+        function( uA.f, uB.f, uC.f );
+        inputNumA = (inputNumA + 1) & (numInputs_bf16 - 1);
+        if ( ! inputNumA ) ++inputNumB;
+        inputNumB = (inputNumB + 1) & (numInputs_bf16 - 1);
+        if ( ! inputNumB ) ++inputNumC;
+        inputNumC = (inputNumC + 1) & (numInputs_bf16 - 1);
+    }
+    endClock = clock();
+    reportTime( count, endClock - startClock );
+
+}
+
+static void time_ab_bf16_z_bool( bool function( bfloat16_t, bfloat16_t ) )
+{
+    int_fast64_t count;
+    int inputNumA, inputNumB;
+    clock_t startClock;
+    int_fast64_t i;
+    union ui16_bf16 uA, uB;
+    clock_t endClock;
+
+    count = 0;
+    inputNumA = 0;
+    inputNumB = 0;
+    startClock = clock();
+    do {
+        for ( i = minIterations; i; --i ) {
+            uA.ui = inputs_BF16UI[inputNumA];
+            uB.ui = inputs_BF16UI[inputNumB];
+            function( uA.f, uB.f );
+            inputNumA = (inputNumA + 1) & (numInputs_bf16 - 1);
+            if ( ! inputNumA ) ++inputNumB;
+            inputNumB = (inputNumB + 1) & (numInputs_bf16 - 1);
+        }
+        count += minIterations;
+    } while ( clock() - startClock < CLOCKS_PER_SEC );
+    inputNumA = 0;
+    inputNumB = 0;
+    startClock = clock();
+    for ( i = count; i; --i ) {
+        uA.ui = inputs_BF16UI[inputNumA];
+        uB.ui = inputs_BF16UI[inputNumB];
+        function( uA.f, uB.f );
+        inputNumA = (inputNumA + 1) & (numInputs_bf16 - 1);
+        if ( ! inputNumA ) ++inputNumB;
+        inputNumB = (inputNumB + 1) & (numInputs_bf16 - 1);
+    }
+    endClock = clock();
+    reportTime( count, endClock - startClock );
+
+}
+
+static const uint16_t inputs_BF16UI_pos[numInputs_bf16] = {
+    0x4EFA, 0x41D0, 0x0000, 0x3E69, 0x2F80, 0x3F80, 0x17BF, 0x674A,
+    0x4E01, 0x7EE3, 0x3D80, 0x3FFE, 0x7981, 0x431F, 0x4100, 0x3D87,
+    0x4103, 0x3C00, 0x3F01, 0x4E6C, 0x4187, 0x458B, 0x4F88, 0x5F00,
+    0x37FF, 0x7E80, 0x46EF, 0x31C1, 0x5B42, 0x33F8, 0x23BF, 0x537B
+};
+
+static void time_az_bf16_pos( bfloat16_t function( bfloat16_t ) )
+{
+    int_fast64_t count;
+    int inputNum;
+    clock_t startClock;
+    int_fast64_t i;
+    union ui16_bf16 uA;
+    clock_t endClock;
+
+    count = 0;
+    inputNum = 0;
+    startClock = clock();
+    do {
+        for ( i = minIterations; i; --i ) {
+            uA.ui = inputs_BF16UI_pos[inputNum];
+            function( uA.f );
+            inputNum = (inputNum + 1) & (numInputs_bf16 - 1);
+        }
+        count += minIterations;
+    } while ( clock() - startClock < CLOCKS_PER_SEC );
+    inputNum = 0;
+    startClock = clock();
+    for ( i = count; i; --i ) {
+        uA.ui = inputs_BF16UI_pos[inputNum];
+        function( uA.f );
+        inputNum = (inputNum + 1) & (numInputs_bf16 - 1);
+    }
+    endClock = clock();
+    reportTime( count, endClock - startClock );
+
+}
+
+#endif // BFLOAT16
+
+/*----------------------------------------------------------------------------
+*----------------------------------------------------------------------------*/
+
 enum { numInputs_f32 = 32 };
 
 static const uint32_t inputs_F32UI[numInputs_f32] = {
@@ -1801,6 +2202,42 @@ void time_a_f32_z_i64_x( int_fast64_t function( float32_t, bool ), bool exact )
 #ifdef FLOAT16
 
 static void time_a_f32_z_f16( float16_t function( float32_t ) )
+{
+    int_fast64_t count;
+    int inputNum;
+    clock_t startClock;
+    int_fast64_t i;
+    union ui32_f32 uA;
+    clock_t endClock;
+
+    count = 0;
+    inputNum = 0;
+    startClock = clock();
+    do {
+        for ( i = minIterations; i; --i ) {
+            uA.ui = inputs_F32UI[inputNum];
+            function( uA.f );
+            inputNum = (inputNum + 1) & (numInputs_f32 - 1);
+        }
+        count += minIterations;
+    } while ( clock() - startClock < CLOCKS_PER_SEC );
+    inputNum = 0;
+    startClock = clock();
+    for ( i = count; i; --i ) {
+        uA.ui = inputs_F32UI[inputNum];
+        function( uA.f );
+        inputNum = (inputNum + 1) & (numInputs_f32 - 1);
+    }
+    endClock = clock();
+    reportTime( count, endClock - startClock );
+
+}
+
+#endif
+
+#ifdef BFLOAT16
+
+static void time_a_f32_z_bf16( bfloat16_t function( float32_t ) )
 {
     int_fast64_t count;
     int inputNum;
@@ -2485,6 +2922,42 @@ void time_a_f64_z_i64_x( int_fast64_t function( float64_t, bool ), bool exact )
 #ifdef FLOAT16
 
 static void time_a_f64_z_f16( float16_t function( float64_t ) )
+{
+    int_fast64_t count;
+    int inputNum;
+    clock_t startClock;
+    int_fast64_t i;
+    union ui64_f64 uA;
+    clock_t endClock;
+
+    count = 0;
+    inputNum = 0;
+    startClock = clock();
+    do {
+        for ( i = minIterations; i; --i ) {
+            uA.ui = inputs_F64UI[inputNum];
+            function( uA.f );
+            inputNum = (inputNum + 1) & (numInputs_f64 - 1);
+        }
+        count += minIterations;
+    } while ( clock() - startClock < CLOCKS_PER_SEC );
+    inputNum = 0;
+    startClock = clock();
+    for ( i = count; i; --i ) {
+        uA.ui = inputs_F64UI[inputNum];
+        function( uA.f );
+        inputNum = (inputNum + 1) & (numInputs_f64 - 1);
+    }
+    endClock = clock();
+    reportTime( count, endClock - startClock );
+
+}
+
+#endif
+
+#ifdef BFLOAT16
+
+static void time_a_f64_z_bf16( bfloat16_t function( float64_t ) )
 {
     int_fast64_t count;
     int inputNum;
@@ -4204,6 +4677,10 @@ void
     float16_t (*function_abz_f16)( float16_t, float16_t );
     bool (*function_ab_f16_z_bool)( float16_t, float16_t );
 #endif
+#ifdef BFLOAT16
+    bfloat16_t (*function_abz_bf16)( bfloat16_t, bfloat16_t );
+    bool (*function_ab_bf16_z_bool)( bfloat16_t, bfloat16_t );
+#endif
     float32_t (*function_abz_f32)( float32_t, float32_t );
     bool (*function_ab_f32_z_bool)( float32_t, float32_t );
 #ifdef FLOAT64
@@ -4410,6 +4887,69 @@ void
         function_ab_f16_z_bool = f16_lt_quiet;
      time_ab_f16_z_bool:
         time_ab_f16_z_bool( function_ab_f16_z_bool );
+        break;
+#endif
+        /*--------------------------------------------------------------------
+        *--------------------------------------------------------------------*/
+#ifdef BFLOAT16
+     case UI32_TO_BF16:
+        time_a_ui32_z_bf16( ui32_to_bf16 );
+        break;
+     case I32_TO_BF16:
+        time_a_i32_z_bf16( i32_to_bf16 );
+        break;
+     case BF16_TO_UI32:
+        time_a_bf16_z_ui32_rx( bf16_to_ui32, roundingMode, exact );
+        break;
+     case BF16_TO_I32:
+        time_a_bf16_z_i32_rx( bf16_to_i32, roundingMode, exact );
+        break;
+     case BF16_TO_F32:
+        time_a_bf16_z_f32( bf16_to_f32 );
+        break;
+#ifdef FLOAT64
+     case BF16_TO_F64:
+        time_a_bf16_z_f64( bf16_to_f64 );
+        break;
+#endif
+     case F32_TO_BF16:
+        time_a_f32_z_bf16( f32_to_bf16 );
+        break;
+#ifdef FLOAT64
+     case F64_TO_BF16:
+        time_a_f64_z_bf16( f64_to_bf16 );
+        break;
+#endif
+     case BF16_ADD:
+        function_abz_bf16 = bf16_add;
+        goto time_abz_bf16;
+     case BF16_SUB:
+        function_abz_bf16 = bf16_sub;
+        goto time_abz_bf16;
+     case BF16_MUL:
+        function_abz_bf16 = bf16_mul;
+        goto time_abz_bf16;
+     case BF16_DIV:
+        function_abz_bf16 = bf16_div;
+     time_abz_bf16:
+        time_abz_bf16( function_abz_bf16 );
+        break;
+     case BF16_MULADD:
+        time_abcz_bf16( bf16_mulAdd );
+        break;
+     case BF16_SQRT:
+        time_az_bf16_pos( bf16_sqrt );
+        break;
+     case BF16_EQ:
+        function_ab_bf16_z_bool = bf16_eq;
+        goto time_ab_bf16_z_bool;
+     case BF16_LE:
+        function_ab_bf16_z_bool = bf16_le;
+        goto time_ab_bf16_z_bool;
+     case BF16_LT:
+        function_ab_bf16_z_bool = bf16_lt;
+     time_ab_bf16_z_bool:
+        time_ab_bf16_z_bool( function_ab_bf16_z_bool );
         break;
 #endif
         /*--------------------------------------------------------------------
@@ -4945,6 +5485,9 @@ int main( int argc, char *argv[] )
 "  <float>:\n"
 #ifdef FLOAT16
 "    f16              --Binary 16-bit floating-point (half-precision).\n"
+#endif
+#ifdef BFLOAT16
+"    bf16             --Binary 16-bit brain floating-point (bfloat16).\n"
 #endif
 "    f32              --Binary 32-bit floating-point (single-precision).\n"
 #ifdef FLOAT64
