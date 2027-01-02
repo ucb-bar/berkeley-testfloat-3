@@ -479,6 +479,20 @@ Must be defined if the TestFloat programs are to support the
 <DD>
 Must be defined if the TestFloat programs are to support the
 <NOBR>128-bit</NOBR> quadruple-precision floating-point format.
+<DT><CODE>EXTFLOAT80_UNSUPPORTED_BY_VALUE</CODE>
+<DD>
+Affects only the <NOBR>80-bit</NOBR> double-extended-precision format.
+By default, TestFloat&rsquo;s reference implementation treats an
+<CODE>extFloat80_t</CODE> operand whose exponent field is nonzero but whose
+explicit integer bit <NOBR>is 0</NOBR> (an unnormal, pseudo-infinity, or
+pseudo-NaN) as an unsupported operand, as do the Intel 80387 and later x87
+FPUs:
+every operation given one raises the invalid exception and returns a NaN (or
+the integer result for a NaN, or false).
+If this macro is defined, such an operand is instead interpreted by the value
+it encodes, as on the 8087 <NOBR>and 80287</NOBR>.
+To test the Berkeley SoftFloat library, this macro must be defined exactly when
+SoftFloat&rsquo;s <CODE>extF80_unsupportedIsInvalid</CODE> is zero.
 <DT><CODE>FLOAT_ROUND_ODD</CODE>
 <DD>
 Must be defined if the TestFloat programs are to support rounding to odd
